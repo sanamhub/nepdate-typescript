@@ -16,10 +16,11 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: sanamhub/nepdate/.github/workflows/shared-sync.yml@f94d67c0c85de7909cf54d7e4e96f226ca750129 # main 2026-10-31
+    uses: sanamhub/nepdate/.github/workflows/shared-sync.yml@305cc9b82d25cc2cd94328dfa0be4a4baf998394 # main 2026-12-08
     with:
-      # The hub's reusable workflow has no Bun step, so npx fetches the pinned Bun (ADR-0022). The
-      # generator imports nothing outside node:fs, so it needs no install.
-      regenerate: npx --yes bun@1.4.5 scripts/codegen.ts
+      # The Bun of package.json's packageManager. The generator imports nothing outside node:fs,
+      # so it needs no install.
+      bun-version: 1.4.5
+      regenerate: bun scripts/codegen.ts
     secrets:
       SYNC_APP_PRIVATE_KEY: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
