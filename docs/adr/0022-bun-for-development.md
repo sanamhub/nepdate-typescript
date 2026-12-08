@@ -48,8 +48,8 @@ Node or npm on `PATH`. Three things needed care:
    then runs each package's suite with `node --run test` and `node scripts/packed-smoke.ts` on
    Node 24. The `oldest-node` job (ADR-0009) does the same on Node 22.12.0, and the `runtimes` job
    still imports the built packages on Node 22.12, Node 24, Deno and Bun. Every other CI job uses
-   Bun alone; a static test fails if one sets up Node. The `temporal` job runs on Bun, which has
-   Temporal built in.
+   Bun alone; a static test fails if one sets up Node. The `temporal` job installs with Bun and
+   runs the interop test on Node 26, where Temporal is built in, as a consumer there would.
 3. **The packed smoke packs and installs with Bun** (`bun pm pack`, `bun add` of the tarballs) and
    runs the smoke modes on the runtime that started it, so the Node jobs run them on Node.
 4. **Stryker runs on Node until it runs on Bun.** The mutation workflow and the release mutation

@@ -126,9 +126,9 @@ jobs:
         working-directory: packages/nepdate-picker
       - run: node scripts/packed-smoke.ts
 
-  # Bun has Temporal built in, so this job runs the Temporal-shaped interop test instead of skipping
-  # it. No polyfill is installed (ADR-0004). `bun run` starts Vitest on Bun; bunx would follow its
-  # node shebang to the runner's Node.
+  # Temporal is built in from Node 26, so this job runs the Temporal-shaped interop test there, as
+  # a consumer on that Node would, instead of skipping it. No polyfill is installed (ADR-0004). Bun
+  # installs; Node runs Vitest (ADR-0022).
   temporal:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -140,7 +140,10 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: bun run vitest run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - run: node node_modules/vitest/vitest.mjs run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false
 
   # The edge functions (fromJSDate, toJSDate, today) must give the same core results in every zone
   # (ADR-0004). Kiritimati is UTC+14, the far side of the date line from Los Angeles.

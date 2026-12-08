@@ -43,7 +43,7 @@ const ADR_0009_OPTIONS = "--experimental-strip-types --disable-warning=Experimen
 // The Node LTS the node job tests on (ADR-0022).
 const NODE_LTS = "24";
 // The jobs that run the packages on Node as consumers do. Every other job uses Bun alone.
-const NODE_JOBS = ["node", "oldest-node", "runtimes"];
+const NODE_JOBS = ["node", "oldest-node", "runtimes", "temporal"];
 
 interface Manifest {
   engines?: {
@@ -271,14 +271,21 @@ function oldestNodeProblems(workflow: Workflow): string[] {
   return [...found, ...nodeSuiteProblems(workflow, "oldest-node")];
 }
 
-// Bun has Temporal built in, so the interop test runs there instead of being skipped.
+// Temporal is built in from Node 26, so the interop test runs there, as a consumer would, instead of
+// being skipped.
 function temporalProblems(workflow: Workflow): string[] {
+  const found: string[] = [];
+  const setup = stepUsing(workflow, "temporal", "actions/setup-node@");
+  if (setup === undefined || withValue(setup, "node-version") !== "26") {
+    found.push("temporal setup-node must use 26");
+  }
   const at = runIndex(
     workflow,
     "temporal",
-    "bun run vitest run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false",
+    "node node_modules/vitest/vitest.mjs run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false",
   );
-  return at < 0 ? ["temporal must run the Temporal interop test on Bun"] : [];
+  if (at < 0) found.push("temporal must run the Temporal interop test on Node");
+  return found;
 }
 
 function timeZoneProblems(workflow: Workflow): string[] {
