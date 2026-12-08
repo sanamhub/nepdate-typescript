@@ -30,7 +30,7 @@ its own `datepicker-v*` tag.
 Pure TypeScript, no WASM and no time zone guessing. BS 1901-01-01 to 2199-12-30 (AD 1844-04-11 to
 2143-04-15). Node 22.12.0 and later (the floor is tested in CI), Deno, Bun and current browsers.
 
-The API is listed in [docs/API.md](https://github.com/sanamhub/nepdate-typescript/blob/main/docs/API.md) and is stable from 1.0 ([ADR-0009](https://github.com/sanamhub/nepdate/blob/main/docs/adr/0009-what-1.0-promises.md)). Tithi, public holidays and events are informational, not an official calendar.
+The API is listed in [docs/API.md](https://github.com/sanamhub/nepdate-typescript/blob/main/docs/API.md) and is stable from 1.0. Tithi, public holidays and events are informational, not an official calendar.
 
 ```bash
 npm install nepdate-core
@@ -145,7 +145,7 @@ console.log(monthName(4), monthName(4, "ne")); // "Shrawan" "साउन"
 ## Parsing
 
 The strict parser takes year, month and day in that order and accepts ASCII or Devanagari digits.
-The lenient parser also accepts a month name from the closed list in `shared/spec/PARSING.md`. Each
+The lenient parser also accepts a month name from a closed list. Each
 has a non-throwing form that returns `null`.
 
 ```ts
@@ -270,7 +270,7 @@ officially published calendar are projections inherited from C# NepDate.
 
 The same calendar, with the same answers, for [C#](https://github.com/RajuPrasai/NepDate), [Python](https://github.com/sanamhub/nepdate-python), [PHP](https://github.com/sanamhub/nepdate-php), [Java](https://github.com/sanamhub/nepdate-java), [Dart](https://github.com/sanamhub/nepdate-dart), [Kotlin](https://github.com/sanamhub/nepdate-kotlin), [Go](https://github.com/sanamhub/nepdate-go), [Swift](https://github.com/sanamhub/nepdate-swift), [C++](https://github.com/sanamhub/nepdate-cpp), [C](https://github.com/sanamhub/nepdate-c), [Rust](https://github.com/sanamhub/nepdate-rust), [Ruby](https://github.com/sanamhub/nepdate-ruby), [Zig](https://github.com/sanamhub/nepdate-zig). Every library is listed at [nepdate.com](https://nepdate.com/).
 
-For people rather than code: [MitiBar](https://nepdate.com/mitibar/) puts today's date on the Windows, macOS and Linux desktop, [patro.nepdate.com](https://patro.nepdate.com/) is the calendar on the web, and NepDate for Android and iOS is coming soon.
+For people rather than code: [MitiBar](https://nepdate.com/mitibar/) puts today's date on the Windows, macOS and Linux desktop, [patro.nepdate.com](https://patro.nepdate.com/) is the calendar on the web, and the [nepdate command-line tool](https://nepdate.com/cli/) and NepDate for Android and iOS are coming soon.
 <!-- family:end -->
 
 ## License

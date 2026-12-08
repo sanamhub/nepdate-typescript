@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to `nepdate-datepicker` are listed here. The package has its own version and
-releases on `datepicker-vX.Y.Z` (ADR-0018); the core and the patro share the other version line. The
+releases on `datepicker-vX.Y.Z`; the core and the patro share the other version line. The
 format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
 [Semantic Versioning](https://semver.org/).
 
@@ -53,7 +53,7 @@ The picker's first stable release, shipped with `nepdate-core` 1.0.0. It has no 
 - `nepdate-input` closes its calendar when it becomes disabled or read-only, and removes its window
   listeners when it leaves the page.
 - `theme.css` is in the `nepdate-datepicker` cascade layer, so any unlayered page rule wins.
-- The size limits are 7 KB gzip without the core and 13 KB for the standalone file (ADR-0021).
+- The size limits are 7 KB gzip without the core and 13 KB for the standalone file.
 
 - `theme.css`: today has a ring as well as its colour, so it still shows when it is also the chosen
   day; days have a pixel of space between them; the arrows, month and year selects, field and
@@ -81,7 +81,7 @@ The picker's first stable release, shipped with `nepdate-core` 1.0.0. It has no 
 
 ## [0.1.0-beta.1] - 2026-10-25
 
-First public pre-release. The npm name is `nepdate-datepicker` (ADR-0016), and the package peers on
+First public pre-release. The npm name is `nepdate-datepicker`, and the package peers on
 `nepdate-core` `~0.1.0-beta.1`.
 
 ### Added

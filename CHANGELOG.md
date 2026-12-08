@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to `nepdate-core` and `nepdate-patro` are listed here. The two packages share one
-version (ADR-0005, amended by ADR-0018); an entry that concerns only one package starts with its
+version; an entry that concerns only one package starts with its
 name. `nepdate-datepicker` has its own version and changelog in
 [`packages/nepdate-picker/CHANGELOG.md`](packages/nepdate-picker/CHANGELOG.md). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
@@ -11,13 +11,13 @@ name. `nepdate-datepicker` has its own version and changelog in
 
 ### Changed
 
-- `nepdate-patro` requires exactly the same `nepdate-core` version as its peer (ADR-0020), not a `~` range.
+- `nepdate-patro` requires exactly the same `nepdate-core` version as its peer, not a `~` range.
 
 ## [1.0.0-rc.1] - 2026-11-04
 
 ### Changed
 
-- The API is stable from 1.0 (hub ADR-0009). No code change in these packages; released with the family on the 1.0 line.
+- The API is stable from 1.0. No code change in these packages; released with the family on the 1.0 line.
 
 ## [0.2.0-rc.1] - 2026-11-03
 
@@ -29,12 +29,12 @@ because the line is still 0.x.
 ### Added
 
 - `nepdate-core`: `NepaliDate#yearLength`, the length of the BS year (364 to 367), which replaces
-  the Gregorian `IsLeapYear` reading (`D-12`).
+  the Gregorian `IsLeapYear` reading.
 - `nepdate-core`: `NepaliDate#isToday`, `isYesterday` and `isTomorrow`, each taking the time zone
   explicitly, so no method depends on a hidden local zone.
 - `nepdate-core`: `NepaliDate.fromYmd` and `toYmd`, the `YYYYMMDD` integer form that C# exposed
-  through its `TypeConverter` (`D-11`).
-- `nepdate-core`: `NepaliDate.fromJSON`, the read half of the `toJSON` hook (`D-11`).
+  through its `TypeConverter`.
+- `nepdate-core`: `NepaliDate.fromJSON`, the read half of the `toJSON` hook.
 - `nepdate-core`: `NepaliDate.tryParseLenient`, the non-throwing form of `parseLenient`.
 - `nepdate-core`: `NepaliDate.toNepaliDates` and `toEnglishDates`, one ordered batch conversion each
   way. The C# parallel flag and batch size do not cross into the API, and the result is in input
@@ -84,7 +84,7 @@ because the line is still 0.x.
 ## [0.1.0-beta.1] - 2026-10-22
 
 First public pre-release. The API may still change before 0.1.0. The core package is
-`nepdate-core`: npm refused `nepdate` as too close to `nep-date` (ADR-0013).
+`nepdate-core`: npm refused `nepdate` as too close to `nep-date`.
 
 ### Added
 

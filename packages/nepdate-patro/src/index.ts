@@ -1,5 +1,5 @@
 // The patro: tithi, public holidays and events per BS day (shared/spec/PATRO.md). The tables are
-// generated; every value object is built and frozen once at module load (ADR-0002 §7).
+// generated; every value object is built and frozen once at module load.
 
 import { type DateRange, NepaliDate } from "nepdate-core";
 import { build, type CalendarInfo } from "./build.js";
@@ -14,7 +14,7 @@ const DATA = build();
  *
  * Never throws: a day without data, and any day outside the coverage, returns the shared frozen
  * empty object (`tithi: null`, `isPublicHoliday: false`, `events: []`). The same call for the same
- * day returns the same object (ADR-0002 §7), so it can be compared by identity.
+ * day returns the same object, so it can be compared by identity.
  * @example
  * info(NepaliDate.of(2081, 2, 15)).events[0]?.en; // => "Republic Day"
  */

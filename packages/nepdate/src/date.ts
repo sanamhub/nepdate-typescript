@@ -54,7 +54,7 @@ function outOfRange(what: string): NepDateError {
 
 /** The month index `(year - MIN_YEAR) * 12 + month - 1` of the month containing `serial`. */
 function monthIndexOf(serial: number): number {
-  // The estimate is never more than one month off for any serial (ADR-0002 §6), so one step in
+  // The estimate is never more than one month off for any serial, so one step in
   // either direction fixes it. serial * MONTHS stays below 2^31.
   let i = ((serial * MONTHS) / (MAX_SERIAL + 1)) | 0;
   if ((MONTH_START[i] as number) > serial) i--;
@@ -354,9 +354,9 @@ export class NepaliDate {
   }
 
   /**
-   * The BS date that the JSON text `text` holds, the inverse of {@link NepaliDate.toJSON} (D-11).
+   * The BS date that the JSON text `text` holds, the inverse of {@link NepaliDate.toJSON}.
    * `text` is JSON, not the bare date: `"2081-04-15"` with the quotes, as `JSON.stringify` writes
-   * it. JSON `null` is rejected, because an invalid date cannot be constructed (D-01).
+   * it. JSON `null` is rejected, because an invalid date cannot be constructed.
    * @throws {NepDateError} `"unrecognized"` when `text` is not JSON or does not hold a string, else
    * the parse kinds of {@link NepaliDate.parse}.
    * @example
@@ -376,7 +376,7 @@ export class NepaliDate {
   }
 
   /**
-   * The BS date of the `YYYYMMDD` integer form that {@link NepaliDate.toYmd} writes (D-11).
+   * The BS date of the `YYYYMMDD` integer form that {@link NepaliDate.toYmd} writes.
    * A negative number, and a number whose year part is not a year, is out of range.
    * @throws {NepDateError} `"not-an-integer"`, then the first failing check of
    * {@link NepaliDate.of}: `"out-of-range"`, `"invalid-month"`, `"invalid-day"`.
@@ -480,7 +480,7 @@ export class NepaliDate {
 
   /**
    * The date `n` days later (earlier if `n` is negative).
-   * @throws {NepDateError} `"not-an-integer"` (D-03), or `"out-of-range"` past MIN or MAX.
+   * @throws {NepDateError} `"not-an-integer"`, or `"out-of-range"` past MIN or MAX.
    */
   addDays(n: number): NepaliDate {
     checkInteger("n", n);
@@ -490,7 +490,7 @@ export class NepaliDate {
     return fromSerial(serial);
   }
 
-  /** The signed number of days from this date to `other` (`other - this`, D-07). */
+  /** The signed number of days from this date to `other` (`other - this`). */
   daysUntil(other: NepaliDate): number {
     return other.#serial - this.#serial;
   }
@@ -499,7 +499,7 @@ export class NepaliDate {
    * The date `n` months later (earlier if `n` is negative), same day of the month. When that
    * month is shorter, `"clamp"` (the default, as C#) gives its last day and `"spill"` carries the
    * extra days into the next month (ALGORITHM §8).
-   * @throws {NepDateError} `"not-an-integer"` (D-02), or `"out-of-range"`.
+   * @throws {NepDateError} `"not-an-integer"`, or `"out-of-range"`.
    */
   addMonths(n: number, overflow: Overflow = "clamp"): NepaliDate {
     checkInteger("n", n);
@@ -537,7 +537,7 @@ export class NepaliDate {
   }
 
   /**
-   * The length of this date's BS year, 364 to 367, the sum of its twelve months (D-12).
+   * The length of this date's BS year, 364 to 367, the sum of its twelve months.
    */
   get yearLength(): number {
     const i = this.#year - MIN_YEAR;
@@ -586,12 +586,12 @@ export class NepaliDate {
     return shortDate(this.year, this.month, this.day, "ymd", "/", true, "en");
   }
 
-  /** The interchange form, `YYYY-MM-DD` (D-11). */
+  /** The interchange form, `YYYY-MM-DD`. */
   toJSON(): string {
     return shortDate(this.year, this.month, this.day, "ymd", "-", true, "en");
   }
 
-  /** The `YYYYMMDD` integer form, the inverse of {@link NepaliDate.fromYmd} (D-11). */
+  /** The `YYYYMMDD` integer form, the inverse of {@link NepaliDate.fromYmd}. */
   toYmd(): number {
     return this.#year * 10000 + this.#month * 100 + this.#day;
   }

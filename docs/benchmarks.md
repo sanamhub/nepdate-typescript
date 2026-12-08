@@ -1,12 +1,11 @@
 # Benchmarks
 
-Operations B1 to B8 of [`shared/spec/BENCHMARK.md`](https://github.com/sanamhub/nepdate/blob/main/spec/BENCHMARK.md),
+Operations B1 to B8 of the hub's [benchmark protocol](https://github.com/sanamhub/nepdate/blob/main/spec/BENCHMARK.md),
 run on 2026-11-16. Every row runs in a fresh process pinned to logical CPU 2. Before each
 measurement the child samples the all-CPU load; if it is at or above 15% it waits 5 s and retries,
 five times. During the row it samples the mean busy share of every CPU except CPU 2, because the
 benchmark keeps CPU 2 busy by design. A row is marked `LOADED` when either figure is at or above
-15%, and a loaded row is kept out of target verdicts. [ADR-0008](adr/0008-during-row-background-load.md)
-records the during-row rule.
+15%, and a loaded row is kept out of target verdicts.
 
 Every row of this pass is final, in the main run and in the competitor run; each row's load is in
 [`raw/2026-11-16/own.txt`](raw/2026-11-16/own.txt) and
