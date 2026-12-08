@@ -2,8 +2,8 @@
 // the tar members, checks the allow-list and the manifest, and writes SHA256SUMS for the publish
 // job. An SDK tag produces the core and patro tarballs; a picker tag produces only the picker.
 //
-//   node scripts/tarball-check.ts --version 0.1.0 --dir release-tarballs --sums release-tarballs/SHA256SUMS
-//   node scripts/tarball-check.ts --version 0.1.0-beta.2 --kind picker --core-version 0.1.0-rc.1 --dir release-tarballs
+//   bun scripts/tarball-check.ts --version 0.1.0 --dir release-tarballs --sums release-tarballs/SHA256SUMS
+//   bun scripts/tarball-check.ts --version 0.1.0-beta.2 --kind picker --core-version 0.1.0-rc.1 --dir release-tarballs
 
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -246,7 +246,7 @@ function run(args: readonly string[]): number {
       index++;
     } else if (argument === "--help" || argument === "-h") {
       console.log(
-        "usage: node scripts/tarball-check.ts --version X.Y.Z [--kind sdk|picker] [--core-version X.Y.Z] --dir <dir> [--sums <file>]",
+        "usage: bun scripts/tarball-check.ts --version X.Y.Z [--kind sdk|picker] [--core-version X.Y.Z] --dir <dir> [--sums <file>]",
       );
       return 0;
     } else {
@@ -256,7 +256,7 @@ function run(args: readonly string[]): number {
   }
   if (version === undefined || dir === undefined) {
     console.error(
-      "usage: node scripts/tarball-check.ts --version X.Y.Z [--kind sdk|picker] [--core-version X.Y.Z] --dir <dir> [--sums <file>]",
+      "usage: bun scripts/tarball-check.ts --version X.Y.Z [--kind sdk|picker] [--core-version X.Y.Z] --dir <dir> [--sums <file>]",
     );
     return 2;
   }

@@ -2,7 +2,7 @@
 // GITHUB_OUTPUT, after a strict semver check. A tag push carries the version as vX.Y.Z or
 // datepicker-vX.Y.Z; a workflow_dispatch reads the core line and reads its version from the core
 // manifest. The workflow passes the tag and event through env, never through a run: expression.
-//   node scripts/release-version.ts   ->  version=X.Y.Z
+//   bun scripts/release-version.ts   ->  version=X.Y.Z
 //                                         kind=sdk
 //                                         dist-tag=latest
 //                                         core-version=X.Y.Z

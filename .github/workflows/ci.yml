@@ -15,23 +15,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Bun runs every gate (ADR-0022). The packages' own runtime is Node; the node, oldest-node and
+  # runtimes jobs test them there.
   ci:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [24, 26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: ${{ matrix.node }}
-      - run: npm ci
-      - run: npm run ci
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run ci
 
   version:
     runs-on: ubuntu-latest
@@ -42,15 +43,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 24
+          bun-version-file: package.json
       - name: Read the core and patro version
         id: version
         run: |
           set -euo pipefail
           # Assigned first: a failing command inside echo's argument would not stop the step.
-          if ! version="$(node scripts/version.ts)"; then
+          if ! version="$(bun scripts/version.ts)"; then
             echo "$version" >&2
             exit 1
           fi
@@ -67,9 +68,10 @@ jobs:
       sdk: typescript
       version: ${{ needs.version.outputs.version }}
 
-  # The packages declare node >=22.12, so the floor runs the two test suites and the packed smoke,
-  # not the full gate script. Node 22.12 has type stripping behind a flag (ADR-0009); the tests
-  # spawn TypeScript scripts, so NODE_OPTIONS carries the flag to them too.
+  # The packages declare node >=22.12, so the floor runs the three test suites and the packed smoke
+  # on that Node, not the full gate script. Bun installs and builds (ADR-0022); Node runs the tests.
+  # Node 22.12 has type stripping behind a flag (ADR-0009); the tests spawn TypeScript scripts, so
+  # NODE_OPTIONS carries the flag to them too.
   oldest-node:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -81,16 +83,52 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22.12.0
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
+      - run: node --run test
+        working-directory: packages/nepdate
+      - run: node --run test
+        working-directory: packages/nepdate-patro
+      - run: node --run test
+        working-directory: packages/nepdate-picker
       - run: node scripts/packed-smoke.ts
 
-  # Temporal is built in from Node 26, so this job runs the Temporal-shaped interop test instead of
-  # skipping it. No polyfill is installed (ADR-0004).
+  # The one job that runs the test suites on the Node LTS most consumers use (ADR-0022): Bun
+  # installs and builds, then Node runs the three suites and the packed smoke.
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: node --run test
+        working-directory: packages/nepdate
+      - run: node --run test
+        working-directory: packages/nepdate-patro
+      - run: node --run test
+        working-directory: packages/nepdate-picker
+      - run: node scripts/packed-smoke.ts
+
+  # Temporal is built in from Node 26, so this job runs the Temporal-shaped interop test there, as
+  # a consumer on that Node would, instead of skipping it. No polyfill is installed (ADR-0004). Bun
+  # installs; Node runs Vitest (ADR-0022).
   temporal:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -98,11 +136,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-      - run: npm ci
-      - run: npx vitest run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false
+      - run: node node_modules/vitest/vitest.mjs run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false
 
   # The edge functions (fromJSDate, toJSDate, today) must give the same core results in every zone
   # (ADR-0004). Kiritimati is UTC+14, the far side of the date line from Los Angeles.
@@ -119,14 +160,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 24
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run test
 
-  # Imports both built packages in each runtime the packages support (ADR-0001 §3).
+  # Imports both built packages in each runtime the packages support (ADR-0001 §3). Bun installs
+  # and builds; each runtime only imports.
   runtimes:
     strategy:
       fail-fast: false
@@ -138,15 +180,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 24
-      - run: npm ci
-      - run: npm run build
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - if: matrix.runtime == 'node22'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22.12.0
+      - if: matrix.runtime == 'node24'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
       - if: matrix.runtime == 'node22' || matrix.runtime == 'node24'
         run: node --input-type=module -e "await import('nepdate-core'); await import('nepdate-patro')"
       - if: matrix.runtime == 'deno'
@@ -155,8 +201,6 @@ jobs:
           deno-version: v2.x
       - if: matrix.runtime == 'deno'
         run: deno eval "await import('./packages/nepdate/dist/index.js'); await import('./packages/nepdate-patro/dist/index.js')"
-      - if: matrix.runtime == 'bun'
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - if: matrix.runtime == 'bun'
         run: bun -e "await import('./packages/nepdate/dist/index.js'); await import('./packages/nepdate-patro/dist/index.js')"
 
@@ -169,12 +213,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 24
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run build
-      - run: npm run test:browser -w nepdate-patro
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run playwright install --with-deps chromium firefox webkit
+      - run: bun run build
+      - run: bun run --filter nepdate-patro test:browser
       # ADR-0015: the picker's elements in all three engines.
-      - run: npm run test:browser -w nepdate-datepicker
+      - run: bun run --filter nepdate-datepicker test:browser

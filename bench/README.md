@@ -15,7 +15,8 @@ import graph. The child prints one JSON object on stdout; the parent prints the 
 imports `nepdate-patro`, and a competitor row imports only its own package plus `nepdate-core` for the
 expected dates.
 
-Run from the repository root after `npm run build`:
+Run from the repository root after `bun run build` and `bun install --cwd bench`. The
+measurements run on Node, the runtime most users have, so the commands start with `node`:
 
 ```
 node bench/own.ts
@@ -57,7 +58,7 @@ row looked like a mismatch at the first date. The expected string is now `INPUTS
 
 ## Adding a competitor
 
-1. Add the exact version to `bench/package.json` and run `npm install` in `bench/`.
+1. Add the exact version to `bench/package.json` and run `bun install` in `bench/`.
 2. Add its B1 and B2 calls to `bench/competitors.ts`.
 3. Add its documented ranges and source lines to `bench/ranges.ts`.
 4. Run `node bench/compare.ts --check`, then `node bench/compare.ts`.

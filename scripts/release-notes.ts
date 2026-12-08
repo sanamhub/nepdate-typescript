@@ -2,8 +2,8 @@
 // install that exact version and how to check what was installed. The commit log is not used; it
 // says how the work happened, not what shipped.
 //
-//   node scripts/release-notes.ts 0.1.0-beta.1 > RELEASE_NOTES.md
-//   node scripts/release-notes.ts 0.1.0-beta.2 --kind picker --core-version 0.1.0-rc.1
+//   bun scripts/release-notes.ts 0.1.0-beta.1 > RELEASE_NOTES.md
+//   bun scripts/release-notes.ts 0.1.0-beta.2 --kind picker --core-version 0.1.0-rc.1
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -125,7 +125,7 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === import.meta.fi
   }
   if (version === undefined) {
     console.error(
-      "usage: node scripts/release-notes.ts X.Y.Z[-PRERELEASE] [--kind sdk|picker] [--core-version X.Y.Z]",
+      "usage: bun scripts/release-notes.ts X.Y.Z[-PRERELEASE] [--kind sdk|picker] [--core-version X.Y.Z]",
     );
     process.exit(2);
   }

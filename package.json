@@ -2,17 +2,18 @@
   "name": "nepdate-typescript",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w nepdate-core && npm run build -w nepdate-patro && npm run build -w nepdate-datepicker",
-    "test": "npm test -w nepdate-core && npm test -w nepdate-patro && npm test -w nepdate-datepicker",
-    "codegen": "node scripts/codegen.ts",
-    "mutation": "npm run build && stryker run stryker.core.conf.mjs && stryker run stryker.patro.conf.mjs",
-    "mutation:force": "npm run build && stryker run stryker.core.conf.mjs --force && stryker run stryker.patro.conf.mjs --force",
-    "mutation:check": "node scripts/mutation-check.ts --core reports/mutation/core.json --patro reports/mutation/patro.json --floor docs/mutation/floor.json --equivalent docs/mutation/equivalent.md",
-    "ci": "node scripts/ci.ts"
+    "build": "bun run --filter nepdate-core build && bun run --filter nepdate-patro build && bun run --filter nepdate-datepicker build",
+    "test": "bun run --filter nepdate-core test && bun run --filter nepdate-patro test && bun run --filter nepdate-datepicker test",
+    "codegen": "bun scripts/codegen.ts",
+    "mutation": "bun run build && stryker run stryker.core.conf.mjs && stryker run stryker.patro.conf.mjs",
+    "mutation:force": "bun run build && stryker run stryker.core.conf.mjs --force && stryker run stryker.patro.conf.mjs --force",
+    "mutation:check": "bun scripts/mutation-check.ts --core reports/mutation/core.json --patro reports/mutation/patro.json --floor docs/mutation/floor.json --equivalent docs/mutation/equivalent.md",
+    "ci": "bun scripts/ci.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

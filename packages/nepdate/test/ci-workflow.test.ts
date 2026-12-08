@@ -1,4 +1,5 @@
-// The CI workflow keeps its triggers, permissions, job set, matrix, Node floor and timeouts.
+// The CI workflow keeps its triggers, permissions, job set, matrix, Node floor and timeouts. Bun
+// runs every job; only the jobs that test the packages as consumers run them on Node (ADR-0022).
 // The checks read the parsed YAML, so a comment or a moved step cannot satisfy a rule by accident.
 
 import { readFileSync } from "node:fs";
@@ -28,6 +29,7 @@ const PARSED = parseWorkflow(readFileSync(WORKFLOW, "utf8"));
 const EXPECTED_JOBS = [
   "browser",
   "ci",
+  "node",
   "oldest-node",
   "runtimes",
   "shared-check",
@@ -38,6 +40,10 @@ const EXPECTED_JOBS = [
 const EXPECTED_OS = ["ubuntu-latest", "windows-latest", "macos-latest"];
 const EXPECTED_ZONES = ["America/Los_Angeles", "Asia/Kathmandu", "Pacific/Kiritimati"];
 const ADR_0009_OPTIONS = "--experimental-strip-types --disable-warning=ExperimentalWarning";
+// The Node LTS the node job tests on (ADR-0022).
+const NODE_LTS = "24";
+// The jobs that run the packages on Node as consumers do. Every other job uses Bun alone.
+const NODE_JOBS = ["node", "oldest-node", "runtimes", "temporal"];
 
 interface Manifest {
   engines?: {
@@ -184,11 +190,68 @@ function ciProblems(workflow: Workflow): string[] {
     found.push("ci job must have steps");
   } else {
     const last = ciSteps.at(-1);
-    if (!isMapping(last) || typeof last.run !== "string" || last.run.trim() !== "npm run ci") {
-      found.push("last ci step must run npm run ci");
+    if (!isMapping(last) || typeof last.run !== "string" || last.run.trim() !== "bun run ci") {
+      found.push("last ci step must run bun run ci");
     }
   }
   return found;
+}
+
+function bunProblems(workflow: Workflow): string[] {
+  const found: string[] = [];
+  for (const name of Object.keys(jobsOf(workflow))) {
+    const value = job(workflow, name);
+    if (value === undefined || !Array.isArray(value.steps)) continue;
+    if (stepUsing(workflow, name, "oven-sh/setup-bun@") === undefined) {
+      found.push(`job ${name} must set up Bun`);
+    }
+    if (
+      !NODE_JOBS.includes(name) &&
+      stepUsing(workflow, name, "actions/setup-node@") !== undefined
+    ) {
+      found.push(`job ${name} must not set up Node`);
+    }
+  }
+  return found;
+}
+
+// Bun installs and builds; Node runs the three suites and then the packed smoke.
+function nodeSuiteProblems(workflow: Workflow, jobName: string): string[] {
+  const build = runIndex(workflow, jobName, "bun run build");
+  const test = runIndex(workflow, jobName, "node --run test");
+  const smoke = runIndex(workflow, jobName, "node scripts/packed-smoke.ts");
+  const steps = job(workflow, jobName)?.steps;
+  const suites = Array.isArray(steps)
+    ? steps
+        .filter(isMapping)
+        .filter((value) => typeof value.run === "string" && value.run.trim() === "node --run test")
+        .map((value) => textValue(value["working-directory"]))
+        .sort()
+    : [];
+  const found: string[] = [];
+  if (build < 0 || test < 0 || smoke < 0 || !(build < test && test < smoke)) {
+    found.push(`${jobName} must build, test and run the packed smoke in that order`);
+  }
+  if (
+    !isDeepStrictEqual(suites, [
+      "packages/nepdate",
+      "packages/nepdate-patro",
+      "packages/nepdate-picker",
+    ])
+  ) {
+    found.push(`${jobName} must run the three package suites on Node`);
+  }
+  return found;
+}
+
+function nodeProblems(workflow: Workflow): string[] {
+  if (job(workflow, "node") === undefined) return ["ci workflow must have a node job"];
+  const found: string[] = [];
+  const setup = stepUsing(workflow, "node", "actions/setup-node@");
+  if (setup === undefined || withValue(setup, "node-version") !== NODE_LTS) {
+    found.push(`node setup-node must use ${NODE_LTS}`);
+  }
+  return [...found, ...nodeSuiteProblems(workflow, "node")];
 }
 
 function oldestNodeProblems(workflow: Workflow): string[] {
@@ -205,21 +268,24 @@ function oldestNodeProblems(workflow: Workflow): string[] {
   if (nodeOptions !== ADR_0009_OPTIONS) {
     found.push("oldest-node must set NODE_OPTIONS to the ADR-0009 flags");
   }
-  const build = runIndex(workflow, "oldest-node", "npm run build");
-  const test = runIndex(workflow, "oldest-node", "npm test");
-  const smoke = runIndex(workflow, "oldest-node", "node scripts/packed-smoke.ts");
-  if (build < 0 || test < 0 || smoke < 0 || !(build < test && test < smoke)) {
-    found.push("oldest-node must build, test and run the packed smoke in that order");
-  }
-  return found;
+  return [...found, ...nodeSuiteProblems(workflow, "oldest-node")];
 }
 
+// Temporal is built in from Node 26, so the interop test runs there, as a consumer would, instead of
+// being skipped.
 function temporalProblems(workflow: Workflow): string[] {
+  const found: string[] = [];
   const setup = stepUsing(workflow, "temporal", "actions/setup-node@");
   if (setup === undefined || withValue(setup, "node-version") !== "26") {
-    return ["temporal setup-node must use Node 26"];
+    found.push("temporal setup-node must use 26");
   }
-  return [];
+  const at = runIndex(
+    workflow,
+    "temporal",
+    "node node_modules/vitest/vitest.mjs run test/temporal.test.ts --root packages/nepdate --coverage.enabled=false",
+  );
+  if (at < 0) found.push("temporal must run the Temporal interop test on Node");
+  return found;
 }
 
 function timeZoneProblems(workflow: Workflow): string[] {
@@ -257,6 +323,8 @@ export function ciWorkflowProblems(workflow: Workflow): string[] {
     ...secretProblems(workflow),
     ...jobProblems(workflow),
     ...ciProblems(workflow),
+    ...bunProblems(workflow),
+    ...nodeProblems(workflow),
     ...oldestNodeProblems(workflow),
     ...temporalProblems(workflow),
     ...timeZoneProblems(workflow),
@@ -314,8 +382,8 @@ describe("CI workflow", () => {
   it("reports a job with neither steps nor a timeout", () => {
     const text = readFileSync(WORKFLOW, "utf8");
     const edited = text.replace(
-      "      - run: npm run test:browser -w nepdate-datepicker\n",
-      "      - run: npm run test:browser -w nepdate-datepicker\n\n  idle:\n    runs-on: ubuntu-latest\n",
+      "      - run: bun run --filter nepdate-datepicker test:browser\n",
+      "      - run: bun run --filter nepdate-datepicker test:browser\n\n  idle:\n    runs-on: ubuntu-latest\n",
     );
     expect(edited).not.toEqual(text);
     expect(ciWorkflowProblems(parseWorkflow(edited))).toContain(
@@ -344,6 +412,28 @@ describe("CI workflow", () => {
     expect(edited).not.toEqual(text);
     expect(ciWorkflowProblems(parseWorkflow(edited))).toContain(
       `oldest-node setup-node must use ${versionText(ENGINE_FLOOR)}`,
+    );
+  });
+
+  it("reports Node set up in a job that should use Bun alone", () => {
+    const text = readFileSync(WORKFLOW, "utf8");
+    const edited = text.replace(
+      "      - run: bun run ci\n",
+      "      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n      - run: bun run ci\n",
+    );
+    expect(edited).not.toEqual(text);
+    expect(ciWorkflowProblems(parseWorkflow(edited))).toContain("job ci must not set up Node");
+  });
+
+  it("reports a node job on another Node version", () => {
+    const text = readFileSync(WORKFLOW, "utf8");
+    const edited = text.replace(
+      "          node-version: 24\n      - run: node --run test",
+      "          node-version: 26\n      - run: node --run test",
+    );
+    expect(edited).not.toEqual(text);
+    expect(ciWorkflowProblems(parseWorkflow(edited))).toContain(
+      `node setup-node must use ${NODE_LTS}`,
     );
   });
 });

@@ -1,8 +1,8 @@
 // Reports how far the built patro tables reach and blocks a release with short holiday data.
 // The source is the built `dist/build.js` and `dist/tables.gen.js`, not shared/data/patro/*.json.
 //
-//   node scripts/data-status.ts
-//   node scripts/data-status.ts --today 2027-06-03
+//   bun scripts/data-status.ts
+//   bun scripts/data-status.ts --today 2027-06-03
 //
 // Public holidays are the release blocker: fewer than 183 days left fails. Tithi and events print a
 // warning and still exit 0. The default --today is the current UTC date.
@@ -40,7 +40,7 @@ class DataError extends Error {}
 
 function usage(): string {
   return [
-    "usage: node scripts/data-status.ts [--today YYYY-MM-DD]",
+    "usage: bun scripts/data-status.ts [--today YYYY-MM-DD]",
     "",
     "  --today  AD date to count from (default: current UTC date)",
     "  --help   print this help",

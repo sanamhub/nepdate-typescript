@@ -22,6 +22,11 @@ copyFileSync(`${picker}src/theme.css`, `${picker}dist/theme.css`);
 
 buildSync({
   entryPoints: [`${picker}dist/define.js`],
+  // The standalone file bundles the core from its source, as it did when the picker's tsconfig
+  // mapped `nepdate-core` there (ADR-0022 moved that mapping out).
+  alias: {
+    "nepdate-core": fileURLToPath(new URL("../packages/nepdate/src/index.ts", import.meta.url)),
+  },
   outfile: `${picker}dist/nepdate-datepicker.js`,
   bundle: true,
   minify: true,
@@ -35,7 +40,7 @@ buildSync({
   logLevel: "warning",
 });
 
-// The analyzer's own CLI, run with this Node so no shell or npx is involved.
+// The analyzer's own CLI, run with this runtime so no shell or package runner is involved.
 const analyzer = createRequire(import.meta.url).resolve(
   "@custom-elements-manifest/analyzer/cem.js",
 );

@@ -3,11 +3,10 @@
   "compilerOptions": {
     "noEmit": true,
     "lib": ["es2022", "dom", "dom.iterable"],
-    "types": ["node"],
-    // Type-check against the core's source, so this works before the core is built.
-    "paths": {
-      "nepdate-core": ["../nepdate/src/index.ts"]
-    }
+    "types": ["node"]
+    // No `paths` for `nepdate-core`: Bun applies `paths` to every file under this directory,
+    // `dist/` included, and would load a second copy of the core from source (ADR-0022). The core
+    // is built before the picker types gate, so its types come from `dist/`.
   },
   "include": ["src", "test", "vitest.config.ts", "vitest.browser.config.ts"]
 }

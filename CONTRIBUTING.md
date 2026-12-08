@@ -11,26 +11,38 @@ described in [SECURITY.md](SECURITY.md), not in a public issue.
 The shared calendar and patro data, the spec and the golden vectors live in the hub
 ([`sanamhub/nepdate`](https://github.com/sanamhub/nepdate)) and are copied into `shared/`
 read-only. A wrong date, holiday or tithi is a data issue: report it in the hub, not here. Never
-edit `shared/` or a `*.gen.ts` file by hand: change `scripts/codegen.ts` and run `npm run codegen`.
+edit `shared/` or a `*.gen.ts` file by hand: change `scripts/codegen.ts` and run `bun run codegen`.
 
 ## Setup
 
-Node 24 for development (Node 22.12 is the floor for users). Run every npm command from the
+[Bun](https://bun.sh) 1.4.5 for development ([ADR-0022](docs/adr/0022-bun-for-development.md)): it
+installs, builds, runs the scripts and the tests. Node is not needed to work on the repository;
+users run the packages on Node 22.12 and later, and CI tests them there. Run every command from the
 repository root.
 
 ```sh
-npm ci
-npm test
+bun install
+bun run build
+bun run test
 ```
 
-The browser suites (`npm run test:browser -w nepdate-patro` and `-w nepdate-datepicker`) need the
-Playwright browsers: `npx playwright install chromium firefox webkit`.
+`bun run --filter <package> <script>` runs one package's script, for example
+`bun run --filter nepdate-patro test`. Start a tool from `node_modules` as `bun run <bin>`, not
+`bunx`: `bun run` keeps it on Bun even when its bin asks for Node.
+
+The browser suites (`bun run --filter nepdate-patro test:browser` and
+`bun run --filter nepdate-datepicker test:browser`) need the Playwright browsers:
+`bun run playwright install chromium firefox webkit`.
+
+To run the suites on Node as users do, build with Bun and then run `node --run test` in a package
+directory, and `node scripts/packed-smoke.ts` from the root.
 
 ## Gates
 
-`npm run ci` runs every gate in [ADR-0004](docs/adr/0004-testing-and-quality-gates.md) in order and
-stops at the first failure. The last line reads `ci: 15/15 gates passed`. The mutation run
-(`npm run mutation`, then `npm run mutation:check`) is slow and has its own workflow.
+`bun run ci` runs every gate in [ADR-0004](docs/adr/0004-testing-and-quality-gates.md) in order and
+stops at the first failure. The last line reads `ci: 15/15 gates passed`. The mutation run is slow
+and has its own workflow. Stryker does not run on Bun yet, so start it with Node:
+`node --run mutation`, then `bun run mutation:check`.
 
 ## Pull requests
 
@@ -38,7 +50,7 @@ stops at the first failure. The last line reads `ci: 15/15 gates passed`. The mu
 - Add or update a test for any behaviour change. The shared vector suites must keep passing, and a
   skipped parity row names its deviation from `shared/spec/PARITY.md`.
 - Zero runtime `dependencies` in every package; `nepdate-core` never imports `nepdate-patro`.
-- Public API changes go in `docs/API.md` and `docs/api-snapshot.json` (`node scripts/api-check.ts
+- Public API changes go in `docs/API.md` and `docs/api-snapshot.json` (`bun scripts/api-check.ts
   --write`) in the same commit.
 - Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for anything a user would
   notice in the SDK, or of

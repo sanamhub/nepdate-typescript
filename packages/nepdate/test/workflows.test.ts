@@ -206,7 +206,7 @@ describe("workflow coverage", () => {
   it("reports an expression inside a run", () => {
     const edited = replaceFirst(
       CI_TEXT,
-      "      - run: npm run ci\n",
+      "      - run: bun run ci\n",
       `      - run: echo "${expression("github.event.pull_request.title")}"\n`,
     );
     expect(edited).not.toEqual(CI_TEXT);

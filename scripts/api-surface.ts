@@ -3,7 +3,7 @@
 // canonical form is parsed from the TypeScript fences in docs/API.md, so the snapshot and the
 // contract are compared as signatures, not names in prose.
 //
-// Run `node scripts/api-check.ts --write` after a deliberate surface change.
+// Run `bun scripts/api-check.ts --write` after a deliberate surface change.
 
 import { resolve } from "node:path";
 // TypeScript 7 ships the native compiler without the classic JS API, so the declaration reader
@@ -287,7 +287,7 @@ export function staleSnapshotErrors(live: Surface, snapshot: Surface): string[] 
     if (missing.length > 0) parts.push(`missing ${missing.join(", ")}`);
     if (extra.length > 0) parts.push(`stale ${extra.join(", ")}`);
     errors.push(
-      `docs/api-snapshot.json is out of date for ${name}: ${parts.join("; ")}. Run node scripts/api-check.ts --write.`,
+      `docs/api-snapshot.json is out of date for ${name}: ${parts.join("; ")}. Run bun scripts/api-check.ts --write.`,
     );
   }
   return errors;
@@ -328,14 +328,14 @@ export function readSnapshot(text: string): Surface {
     parsed.packages === null
   ) {
     throw new Error(
-      "docs/api-snapshot.json has an unknown format; run node scripts/api-check.ts --write",
+      "docs/api-snapshot.json has an unknown format; run bun scripts/api-check.ts --write",
     );
   }
   const surface: Surface = {};
   for (const [name, entries] of Object.entries(parsed.packages)) {
     if (!Array.isArray(entries) || entries.some((entry) => typeof entry !== "string")) {
       throw new Error(
-        `docs/api-snapshot.json has an invalid ${name} entry; run node scripts/api-check.ts --write`,
+        `docs/api-snapshot.json has an invalid ${name} entry; run bun scripts/api-check.ts --write`,
       );
     }
     surface[name] = entries as string[];

@@ -1,0 +1,11 @@
+# Package scripts run on Bun, not Node, even when a tool's bin says `#!/usr/bin/env node`
+# (tsc, vitest, stryker). ADR-0022.
+[run]
+bun = true
+
+# Exact versions in package.json, as before. The hoisted layout links the three packages into the
+# root node_modules, as npm workspaces did: the scripts, the README examples and the runtimes job
+# import them by name from the repository root.
+[install]
+exact = true
+linker = "hoisted"

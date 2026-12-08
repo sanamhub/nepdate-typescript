@@ -62,8 +62,8 @@ describe("weekly mutation workflow", () => {
   });
 
   it("runs the mutation suite and the floor check in order", () => {
-    expect(runHas("Run mutation testing", "npm run mutation:force")).toBe(true);
-    expect(runHas("Check the floor and the equivalent list", "npm run mutation:check")).toBe(true);
+    expect(runHas("Run mutation testing", "node --run mutation:force")).toBe(true);
+    expect(runHas("Check the floor and the equivalent list", "bun run mutation:check")).toBe(true);
     expect(order("Install", "Run mutation testing")).toBe(true);
     expect(order("Run mutation testing", "Check the floor and the equivalent list")).toBe(true);
     expect(order("Check the floor and the equivalent list", "Upload the reports")).toBe(true);
@@ -71,7 +71,7 @@ describe("weekly mutation workflow", () => {
 
   it("pins every action by SHA and reads no secret", () => {
     const actions = actionUses(PARSED);
-    expect(actions).toHaveLength(3);
+    expect(actions).toHaveLength(4);
     expect(pinProblems(PARSED)).toEqual([]);
     const values = stringValues(PARSED);
     expect(values.some((text) => text.includes("secrets."))).toBe(false);

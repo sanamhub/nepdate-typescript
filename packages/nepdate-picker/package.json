@@ -51,10 +51,10 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node ../../scripts/picker-assets.ts",
+    "build": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && bun ../../scripts/picker-assets.ts",
     "test": "vitest run --coverage",
     "test:browser": "vitest run --config vitest.browser.config.ts",
-    "prepack": "node -e \"require('node:fs').copyFileSync('../../LICENSE', 'LICENSE')\""
+    "prepack": "bun -e \"require('node:fs').copyFileSync('../../LICENSE', 'LICENSE')\""
   },
   "peerDependencies": {
     "nepdate-core": "^1.0.0"

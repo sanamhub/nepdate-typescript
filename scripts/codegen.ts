@@ -1,7 +1,7 @@
 // Writes the generated tables from shared/data (ADR-0001 §8) and checks every data-derived count
 // against the hub's shared/spec/vectors/patro-summary.json (ADR-0017). Run from the repository root:
-//   node scripts/codegen.ts           write the files
-//   node scripts/codegen.ts --check   exit 1 if a file on disk differs from what would be written
+//   bun scripts/codegen.ts           write the files
+//   bun scripts/codegen.ts --check   exit 1 if a file on disk differs from what would be written
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -444,7 +444,7 @@ for (const [path, content] of outputs) {
       // A missing file is drift too.
     }
     if (onDisk !== content) {
-      console.error(`codegen: ${path} differs from the generator output; run npm run codegen`);
+      console.error(`codegen: ${path} differs from the generator output; run bun run codegen`);
       drift = true;
     }
   } else {
