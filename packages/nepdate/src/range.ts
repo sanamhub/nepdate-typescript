@@ -14,7 +14,7 @@ export interface RangeFormatOptions {
 }
 
 /**
- * An inclusive range of BS dates, never empty (D-01). Construction, bounds, length, containment,
+ * An inclusive range of BS dates, never empty. Construction, bounds, length, containment,
  * overlap, adjacency, intersection, union, difference, the month and fiscal-quarter splits, the
  * interval and working-day helpers, iteration and the two string forms are all here.
  * @example
@@ -149,7 +149,7 @@ export class DateRange implements Iterable<NepaliDate> {
 
   /**
    * True if one range starts the day after the other ends. It is false at the data end, where the
-   * day after a range end does not exist, rather than an error (D-16).
+   * day after a range end does not exist, rather than an error.
    */
   isAdjacentTo(other: DateRange): boolean {
     const thisStart = serialOf(this.start);
@@ -163,7 +163,7 @@ export class DateRange implements Iterable<NepaliDate> {
 
   /**
    * The days that are in both ranges, or `null` when they do not overlap. `null` is the port's
-   * "no range" value, because a range is never empty (D-01, D-16).
+   * "no range" value, because a range is never empty.
    * @example
    * DateRange.month(2081, 4).intersect(DateRange.year(2080)); // => null
    */
@@ -202,7 +202,7 @@ export class DateRange implements Iterable<NepaliDate> {
 
   /**
    * One range per BS month touched, the first and last clipped to the range ends. A range that
-   * reaches the data end returns every piece instead of throwing (D-16).
+   * reaches the data end returns every piece instead of throwing.
    */
   splitByMonth(): DateRange[] {
     const out: DateRange[] = [];
@@ -219,7 +219,7 @@ export class DateRange implements Iterable<NepaliDate> {
 
   /**
    * One range per fiscal quarter touched, the first and last clipped to the range ends. A range
-   * that reaches the data end returns every piece instead of throwing (D-16).
+   * that reaches the data end returns every piece instead of throwing.
    */
   splitByFiscalQuarter(): DateRange[] {
     const out: DateRange[] = [];

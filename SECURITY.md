@@ -8,7 +8,7 @@ input to `parse`, `tryParse` or `parseLenient`, or a problem in a workflow (`.gi
 ## Supported versions
 
 The latest `0.x` release of each version line gets fixes. A version with a known problem is
-deprecated on npm (ADR-0005, ADR-0018).
+deprecated on npm.
 
 ## Reporting a vulnerability
 

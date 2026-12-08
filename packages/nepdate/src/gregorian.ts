@@ -1,6 +1,6 @@
 // Gregorian <-> days since 1970-01-01, Howard Hinnant's algorithms (ALGORITHM §5, public domain).
 // Callers pass only years 1843..2143 and day counts from EPOCH_UNIX_DAYS on, so every operand of
-// `/` and `%` below is non-negative and below 2^31, and `(a / b) | 0` is exact (ADR-0002 §4).
+// `/` and `%` below is non-negative and below 2^31, and `(a / b) | 0` is exact.
 
 /**
  * A proleptic Gregorian date. A `Temporal.PlainDate` has this shape.

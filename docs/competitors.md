@@ -1,7 +1,7 @@
 # Other npm packages for the Bikram Sambat calendar
 
 Checked 2026-11-02 against the npm registry, the npm downloads API, deps.dev and GitHub. The
-selection follows [`shared/spec/BENCHMARK.md`](../shared/spec/BENCHMARK.md) section 7. Usage is
+selection follows the hub's [benchmark protocol](../shared/spec/BENCHMARK.md) section 7. Usage is
 weekly downloads from the npm downloads API and dependents from deps.dev, read on 2026-11-02. The
 bar is 1,000 weekly downloads and 5 dependents, first release at least 12 months before 2026-11-02,
 a release or commit in the last 36 months, a license, not archived or deprecated, and a build on the

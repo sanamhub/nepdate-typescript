@@ -1,4 +1,4 @@
-// Digits and the precomputed digit tables the formatters use (ADR-0002 §8).
+// Digits and the precomputed digit tables the formatters use.
 
 import { MAX_YEAR, MIN_YEAR } from "./calendar.gen.js";
 import type { Lang } from "./lang.js";

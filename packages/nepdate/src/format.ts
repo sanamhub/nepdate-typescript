@@ -1,5 +1,5 @@
 // Date formatters: short and long (FORMATTING §3, §4), built from precomputed parts with
-// Array.prototype.join so the result is a flat string (ADR-0002 §8).
+// Array.prototype.join so the result is a flat string.
 
 import { digitText, yearText } from "./digits.js";
 import type { Lang } from "./lang.js";
