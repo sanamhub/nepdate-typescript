@@ -1,5 +1,5 @@
 // Runs every CI gate of ADR-0004 in order and stops at the first failure. Run from the
-// repository root: `npm run ci`. The last line is the summary.
+// repository root: `bun run ci`. The last line is the summary.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -24,6 +24,9 @@ const STANDALONE_GZIP_LIMIT = 13 * 1024;
 
 class GateError extends Error {}
 
+// Tools start as `bun run <bin>`, not bunx: `bun run` applies bunfig.toml's `run.bun`, so a bin
+// whose shebang asks for Node still runs on Bun. bunx follows the shebang (ADR-0022).
+
 function run(command: string): string {
   console.log(`$ ${command}`);
   const result = spawnSync(command, { shell: true, stdio: ["ignore", "pipe", "inherit"] });
@@ -47,10 +50,21 @@ function capture(command: string): Buffer {
 
 function buildAndShape(pkg: string, afterBuild?: () => void, attwFlags = ""): void {
   rmSync(join(pkg, "dist"), { recursive: true, force: true });
-  run(`npx tsc -p ${pkg}/tsconfig.build.json`);
+  run(`bun run tsc -p ${pkg}/tsconfig.build.json`);
   afterBuild?.();
-  run(`npx publint ${pkg}`);
-  run(`npx attw --pack ${pkg} --profile esm-only${attwFlags}`);
+  run(`bun run publint ${pkg}`);
+  // attw --pack would run `npm pack`, so Bun packs and attw reads the tarball, as in the release.
+  const temp = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "nepdate-attw-"));
+  try {
+    run(`bun pm pack --cwd ${pkg} --destination "${temp}" --quiet`);
+    const tarballs = readdirSync(temp).filter((f) => f.endsWith(".tgz"));
+    if (tarballs.length !== 1) {
+      throw new GateError(`expected one tarball, found ${tarballs.length}`);
+    }
+    run(`bun run attw "${join(temp, tarballs[0] as string)}" --profile esm-only${attwFlags}`);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 }
 
 function jsFiles(dir: string): string[] {
@@ -86,7 +100,7 @@ function coreIsolation(): void {
 
   const temp = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "nepdate-ci-"));
   try {
-    run(`npm pack -w nepdate-core --pack-destination "${temp}"`);
+    run(`bun pm pack --cwd ${CORE} --destination "${temp}" --quiet`);
     const tarballs = readdirSync(temp).filter((f) => f.endsWith(".tgz"));
     if (tarballs.length !== 1)
       throw new GateError(`expected one tarball, found ${tarballs.length}`);
@@ -101,7 +115,7 @@ function coreIsolation(): void {
     rmSync(temp, { recursive: true, force: true });
   }
 
-  const bundle = capture(`npx esbuild ${CORE}/dist/index.js --bundle --minify --format=esm`);
+  const bundle = capture(`bun run esbuild ${CORE}/dist/index.js --bundle --minify --format=esm`);
   const gzipped = gzipSync(bundle, { level: 9 }).length;
   console.log(`core bundle: ${bundle.length} B minified, ${gzipped} B gzip`);
   if (gzipped >= CORE_GZIP_LIMIT) {
@@ -112,7 +126,7 @@ function coreIsolation(): void {
 function patroSize(): void {
   // The 26,349 B patro measurement is the package alone; the core is its peer, so external it.
   const bundle = capture(
-    `npx esbuild ${PATRO}/dist/index.js --bundle --minify --format=esm --external:nepdate-core`,
+    `bun run esbuild ${PATRO}/dist/index.js --bundle --minify --format=esm --external:nepdate-core`,
   );
   const gzipped = gzipSync(bundle, { level: 9 }).length;
   console.log(
@@ -125,7 +139,7 @@ function patroSize(): void {
 
 function pickerSize(): void {
   const bundle = capture(
-    `npx esbuild ${PICKER}/dist/index.js --bundle --minify --format=esm --external:nepdate-core`,
+    `bun run esbuild ${PICKER}/dist/index.js --bundle --minify --format=esm --external:nepdate-core`,
   );
   const gzipped = gzipSync(bundle, { level: 9 }).length;
   console.log(
@@ -156,24 +170,24 @@ function pickerStandalone(): void {
 // Packed smoke (ADR-0009): the pack, offline install and the three smoke modes live in
 // scripts/packed-smoke.ts so this gate and the oldest-node job run one path.
 const gates: [name: string, body: () => void][] = [
-  ["lint + format", () => run("npx biome ci .")],
-  ["generated code", () => run("node scripts/codegen.ts --check")],
-  ["core types", () => run(`npx tsc -p ${CORE}/tsconfig.json`)],
-  ["core tests", () => run("npm test -w nepdate-core")],
+  ["lint + format", () => run("bun run biome ci .")],
+  ["generated code", () => run("bun scripts/codegen.ts --check")],
+  ["core types", () => run(`bun run tsc -p ${CORE}/tsconfig.json`)],
+  ["core tests", () => run("bun run --filter nepdate-core test")],
   ["core build + shape", () => buildAndShape(CORE)],
   ["core isolation + size", coreIsolation],
-  ["patro types", () => run(`npx tsc -p ${PATRO}/tsconfig.json`)],
-  ["patro tests", () => run("npm test -w nepdate-patro")],
+  ["patro types", () => run(`bun run tsc -p ${PATRO}/tsconfig.json`)],
+  ["patro tests", () => run("bun run --filter nepdate-patro test")],
   // Before the docs gate: its script tests run the @examples, which import the built picker.
-  ["picker types", () => run(`npx tsc -p ${PICKER}/tsconfig.json`)],
-  ["picker tests", () => run("npm test -w nepdate-datepicker")],
+  ["picker types", () => run(`bun run tsc -p ${PICKER}/tsconfig.json`)],
+  ["picker tests", () => run("bun run --filter nepdate-datepicker test")],
   [
     "picker build + shape + size",
     () => {
       // The package's build script also runs picker-assets: theme.css and the standalone file.
       buildAndShape(
         PICKER,
-        () => run("node scripts/picker-assets.ts"),
+        () => run("bun scripts/picker-assets.ts"),
         // A stylesheet has no types to resolve.
         " --exclude-entrypoints ./theme.css",
       );
@@ -190,17 +204,17 @@ const gates: [name: string, body: () => void][] = [
       // built packages, so install it here, after both builds.
       // --ignore-scripts: the competitors are third-party code; none needs an install script today
       // (the lockfile has no hasInstallScript entry), and a future bump must not run one here.
-      run("npm ci --prefix bench --ignore-scripts --no-audit --no-fund");
-      run("npx tsc -p tsconfig.tools.json");
-      run("node --test bench/report.test.ts bench/load.test.ts scripts/mutation-check.test.ts");
+      run("bun install --cwd bench --frozen-lockfile --ignore-scripts");
+      run("bun run tsc -p tsconfig.tools.json");
+      run("bun test ./bench/report.test.ts ./bench/load.test.ts ./scripts/mutation-check.test.ts");
       run(
-        "node --test scripts/api-surface.test.ts scripts/examples.test.ts scripts/data-status.test.ts scripts/release-notes.test.ts scripts/tarball-check.test.ts",
+        "bun test ./scripts/api-surface.test.ts ./scripts/examples.test.ts ./scripts/data-status.test.ts ./scripts/release-notes.test.ts ./scripts/tarball-check.test.ts",
       );
     },
   ],
-  ["docs", () => run("node scripts/docs-check.ts")],
-  ["packed smoke", () => run("node scripts/packed-smoke.ts")],
-  ["public api snapshot", () => run("node scripts/api-check.ts")],
+  ["docs", () => run("bun scripts/docs-check.ts")],
+  ["packed smoke", () => run("bun scripts/packed-smoke.ts")],
+  ["public api snapshot", () => run("bun scripts/api-check.ts")],
 ];
 
 for (const [index, [name, body]] of gates.entries()) {

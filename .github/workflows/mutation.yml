@@ -39,16 +39,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Install
+        run: bun install --frozen-lockfile
+      # Stryker runs on Node: on Bun 1.4.5 it cannot load its Vitest runner (ADR-0022). Bun still
+      # installs, builds and checks the result; `node --run` keeps Bun's node alias out of the way.
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Install
-        run: npm ci
       - name: Run mutation testing
-        run: npm run mutation:force
+        run: node --run mutation:force
       - name: Check the floor and the equivalent list
-        run: npm run mutation:check
+        run: bun run mutation:check
       - name: Upload the reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,5 +1,5 @@
 // Public API gate (ADR-0010): the committed public API snapshot and the signatures in docs/API.md.
-// Run from the repository root: `node scripts/api-check.ts` or `node scripts/api-check.ts --write`.
+// Run from the repository root: `bun scripts/api-check.ts` or `bun scripts/api-check.ts --write`.
 //
 // The only update path is --write. A documented addition still fails until the snapshot is written.
 
@@ -52,7 +52,7 @@ if (write) {
   );
 } else {
   if (!existsSync(SNAPSHOT))
-    fail("docs/api-snapshot.json is missing; run node scripts/api-check.ts --write");
+    fail("docs/api-snapshot.json is missing; run bun scripts/api-check.ts --write");
   const snapshot = readSnapshot(readFileSync(SNAPSHOT, "utf8"));
   const errors = [...staleSnapshotErrors(live, snapshot), ...documentedErrors(live, documented)];
   if (errors.length > 0) {

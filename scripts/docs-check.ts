@@ -1,5 +1,5 @@
 // Docs gate (ADR-0004): README examples run, public declarations are documented, and the prose in
-// the shipped docs is clean. Run from the repository root: `node scripts/docs-check.ts`.
+// the shipped docs is clean. Run from the repository root: `bun scripts/docs-check.ts`.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -66,7 +66,7 @@ const DECLARATION =
 for (const pkg of ["nepdate", "nepdate-patro", "nepdate-picker"]) {
   const dir = join(ROOT, "packages", pkg, "dist");
   if (!existsSync(dir)) {
-    fail(`packages/${pkg}/dist is missing; run npm run build first`);
+    fail(`packages/${pkg}/dist is missing; run bun run build first`);
     continue;
   }
   for (const file of readdirSync(dir).filter((name) => name.endsWith(".d.ts"))) {

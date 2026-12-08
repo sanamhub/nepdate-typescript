@@ -22,7 +22,7 @@ page before starting, and do not skip a precondition because the workflow is gre
    the version, the line (SDK or picker) and the date. An approval on the pull request is not an
    approval of the tag if the commit changed after it.
 3. **`main` is green.** Every required check on the commit to tag has passed, including `ci`,
-   `temporal`, `browser` and the OS matrix. A local `npm run ci` is not a substitute.
+   `temporal`, `browser` and the OS matrix. A local `bun run ci` is not a substitute.
 4. **The `production` environment has a reviewer.** In GitHub, Settings, Environments, `production`,
    at least one required reviewer is configured. The reviewer must not be the person who pushes the
    tag. The publish job waits for that approval.
@@ -33,7 +33,7 @@ page before starting, and do not skip a precondition because the workflow is gre
    `peerDependencies["nepdate-core"]` range accepts the core version in the repository. The picker
    does not share the SDK version. Every package still has a zero runtime-dependency rule and no
    `devDependencies`; the workspace link supplies the local core during development.
-   `package-lock.json` changed only as `npm install` required.
+   `bun.lock` changed only as `bun install` required.
 6. **The released line has a changelog.** An SDK release needs an empty `## [Unreleased]` and
    `## [X.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md`. A picker release needs the same two in
    `packages/nepdate-picker/CHANGELOG.md`. A missing `[Unreleased]` heading is allowed, but any entry
@@ -41,8 +41,8 @@ page before starting, and do not skip a precondition because the workflow is gre
 7. **The release check passes.** From the repository root:
 
    ```
-   node scripts/release-check.ts X.Y.Z
-   node scripts/release-check.ts X.Y.Z --kind picker
+   bun scripts/release-check.ts X.Y.Z
+   bun scripts/release-check.ts X.Y.Z --kind picker
    ```
 
    Run the command for the line being released. Every failure names the expected value. The SDK
@@ -123,8 +123,8 @@ workflow.
    git switch main
    git pull --ff-only
    git status --short
-   npm ci
-   npm run build
+   bun install --frozen-lockfile
+   bun run build
    npm publish ./packages/nepdate-picker --access public --tag beta --dry-run
    npm publish ./packages/nepdate-picker --access public --tag beta
    ```
@@ -156,9 +156,9 @@ step that follows is limited to that line.
 `pack` runs on a runner with no secrets:
 
 1. Check out the tag with `persist-credentials: false`.
-2. Set up Node 24.
+2. Set up Bun from `packageManager` (ADR-0022).
 3. Refuse a `workflow_dispatch` that is not a dry run. A dispatch can pack and check, never publish.
-4. `npm ci` and `npm run ci`.
+4. `bun install --frozen-lockfile` and `bun run ci`.
 5. `scripts/release-version.ts` reads the tag and writes the version, the kind, the npm dist-tag,
    the core version, the package list and the tag to the job outputs. It rejects anything that is
    not strict `X.Y.Z` or `X.Y.Z-PRERELEASE`. The dist-tag is `latest` for a stable version and the
@@ -169,8 +169,8 @@ step that follows is limited to that line.
    release when fewer than 183 days of public holiday data remain. Tithi and event warnings are
    printed in the job log; copy them into the release notes by hand. A picker release skips it
    because it has no patro data.
-8. Build the core and the line's other package. Pack the core and patro on an SDK tag, or only the
-   picker on a picker tag, into `release-tarballs`.
+8. Build the core and the line's other package with `bun run --filter`. Pack the core and patro on
+   an SDK tag, or only the picker on a picker tag, into `release-tarballs` with `bun pm pack`.
 9. `scripts/tarball-check.ts --kind` checks the expected tarballs. The SDK tarballs allow only
    `dist/`, `LICENSE`, `NOTICE`, `README.md` and `package.json`; the picker tarball has a narrower
    list and must contain `dist/theme.css` and `dist/nepdate-datepicker.js`. It checks the version
@@ -199,8 +199,9 @@ step that follows is limited to that line.
 5. No registry login is used. A broken README example fails this job, so the published npm page and
    the tarballs are checked against the same text.
 
-`mutation` needs `pack`, has `contents: read`, and runs the mutation suite plus
-`npm run mutation:check` before `publish` can start. A score below the floor or an untriaged survivor
+`mutation` needs `pack`, has `contents: read`, installs with Bun, runs the mutation suite on Node
+with `node --run mutation:force` (Stryker does not run on Bun yet, ADR-0022) plus
+`bun run mutation:check` before `publish` can start. A score below the floor or an untriaged survivor
 blocks the release.
 
 `publish` runs only when `github.event_name == 'push'` and the ref starts with `refs/tags/v` or
@@ -214,8 +215,8 @@ blocks the release.
    side branch stops here, before any tarball is downloaded.
 3. Download the tarballs and `SHA256SUMS` from `pack`. The tag commit is checked out again for the
    changelog.
-4. Set up Node with the npm registry, install npm 11.21.1, read the version, run `release-check`
-   again, and run `sha256sum -c SHA256SUMS` before any package is published.
+4. Set up Bun for the scripts and Node with the npm registry for the npm CLI alone, install npm
+   11.21.1, read the version, run `release-check` again, and run `sha256sum -c SHA256SUMS` before any package is published.
 5. Publish only the line's packages, using only the downloaded tarballs. The publish job does not
    run `npm pack`. Each step first runs `npm view <name>@X.Y.Z version`; if the version already
    exists the step is skipped, so a half-finished release can be re-run without publishing twice.
@@ -354,7 +355,7 @@ If npm rejects the name:
    `nepdate-patro`. A scoped package is public only with `--access public`.
 3. Change both `name` fields, the patro `peerDependencies` key, the README imports, the `npm view`
    names in `release.yml`, and the trusted publishing configuration on npmjs.com.
-4. Run `npm install` so the lockfile agrees, run `npm run ci`, and open a pull request. Tag a new
+4. Run `bun install` so the lockfile agrees, run `bun run ci`, and open a pull request. Tag a new
    commit with the same X.Y.Z only after the pull request is green and approved. Never move a tag
    that has been pushed.
 5. Configure trusted publishing for both scoped names, then run this runbook again.

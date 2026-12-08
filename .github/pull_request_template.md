@@ -8,7 +8,7 @@
 
 ## Checks
 
-- [ ] `npm run ci` passes; last line:
+- [ ] `bun run ci` passes; last line:
 - [ ] Tests added or updated for the change; the shared vector suites pass
 - [ ] No export beyond `docs/API.md`, no runtime `dependencies` in any package
 - [ ] `CHANGELOG.md` `[Unreleased]` updated, if a user would notice

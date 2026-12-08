@@ -1,6 +1,8 @@
-// Packs the three packages into a temporary directory, installs the tarballs offline in three
-// clean projects and runs the three smoke modes (ADR-0009). The CI gate and the
-// oldest-node job share this path. Run from the repository root: `node scripts/packed-smoke.ts`.
+// Packs the three packages into a temporary directory, installs the tarballs in three clean
+// projects and runs the three smoke modes (ADR-0009). The CI gate, the node job and the
+// oldest-node job share this path. Bun packs and installs (ADR-0022); the smoke modes run on the
+// runtime that started this script, so `node scripts/packed-smoke.ts` runs them on Node. Run from
+// the repository root: `bun scripts/packed-smoke.ts` or `node scripts/packed-smoke.ts`.
 
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -39,9 +41,9 @@ try {
     mkdirSync(project);
     writeFileSync(join(project, "package.json"), '{"private":true,"type":"module"}\n');
   }
-  run(`npm pack -w nepdate-core --pack-destination "${temp}"`);
-  run(`npm pack -w nepdate-patro --pack-destination "${temp}"`);
-  run(`npm pack -w nepdate-datepicker --pack-destination "${temp}"`);
+  for (const dir of ["nepdate", "nepdate-patro", "nepdate-picker"]) {
+    run(`bun pm pack --cwd packages/${dir} --destination "${temp}" --quiet`);
+  }
   const tarballs = readdirSync(temp).filter((name) => name.endsWith(".tgz"));
   const coreTar = tarballs.find((name) => name.startsWith("nepdate-core-"));
   const patroTar = tarballs.find((name) => name.startsWith("nepdate-patro-"));
@@ -49,14 +51,12 @@ try {
   if (coreTar === undefined || patroTar === undefined || pickerTar === undefined) {
     throw new Error(`expected the three tarballs, found ${tarballs.join(", ") || "none"}`);
   }
-  const install = "--offline --no-audit --no-fund --no-package-lock --ignore-scripts";
-  run(`npm install --prefix "${core}" ${install} "${join(temp, coreTar)}"`);
-  run(
-    `npm install --prefix "${patro}" ${install} "${join(temp, coreTar)}" "${join(temp, patroTar)}"`,
-  );
-  run(
-    `npm install --prefix "${picker}" ${install} "${join(temp, coreTar)}" "${join(temp, pickerTar)}"`,
-  );
+  // The packages have no dependencies and the core is installed with each peer, so nothing is
+  // fetched from a registry.
+  const install = "--ignore-scripts --no-save";
+  run(`bun add --cwd "${core}" ${install} "${join(temp, coreTar)}"`);
+  run(`bun add --cwd "${patro}" ${install} "${join(temp, coreTar)}" "${join(temp, patroTar)}"`);
+  run(`bun add --cwd "${picker}" ${install} "${join(temp, coreTar)}" "${join(temp, pickerTar)}"`);
   runNode(join(ROOT, "scripts", "smoke.ts"), "--mode", "core", "--project", core);
   runNode(join(ROOT, "scripts", "smoke.ts"), "--mode", "patro", "--project", patro);
   runNode(join(ROOT, "scripts", "smoke.ts"), "--mode", "picker", "--project", picker);

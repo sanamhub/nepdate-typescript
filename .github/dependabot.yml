@@ -8,15 +8,15 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 14
-  # Dev tools only: neither package has runtime dependencies (ADR-0001 §1).
-  - package-ecosystem: npm
+  # Dev tools only: no package has runtime dependencies (ADR-0001 §1). Bun installs them (ADR-0022).
+  - package-ecosystem: bun
     directories: ["/", "/bench"]
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     cooldown:
       default-days: 14
-    # vitest and its plugins only install at one shared version, so a lone bump fails npm ci.
+    # vitest and its plugins only install at one shared version, so a lone bump fails the install.
     groups:
       vitest:
         patterns: ["vitest", "@vitest/*"]

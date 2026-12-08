@@ -1,0 +1,34 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "nepdate-bench",
+      "dependencies": {
+        "bikram-sambat": "1.8.1",
+        "mitata": "1.0.34",
+        "nepali-date-converter": "3.4.0",
+        "nepdate-core": "file:../packages/nepdate",
+        "nepdate-patro": "file:../packages/nepdate-patro",
+        "world-calendars": "1.0.4",
+      },
+    },
+  },
+  "packages": {
+    "bikram-sambat": ["bikram-sambat@1.8.1", "", { "dependencies": { "eurodigit": "^3.1.3" } }, "sha512-2leyyRBTUktjY07ZItl0UKPj5AhQ+Qay8+DMU52N/FV6ouPEunsmNgNZhH1KlcGZc5oBrOMgzAkG9/Drdmiidg=="],
+
+    "eurodigit": ["eurodigit@3.1.3", "", {}, "sha512-/bS2/yTT1/sa5tiT3sjxQ6dobYwGDkWRCeoWYUSUFcLYomEPWlgVfnCE3Iv4eJDJE9upHhtNycxD9XQbR+zicg=="],
+
+    "mitata": ["mitata@1.0.34", "", {}, "sha512-Mc3zrtNBKIMeHSCQ0XqRLo1vbdIx1wvFV9c8NJAiyho6AjNfMY8bVhbS12bwciUdd1t4rj8099CH3N3NFahaUA=="],
+
+    "nepali-date-converter": ["nepali-date-converter@3.4.0", "", {}, "sha512-hBojNXCQN69I533CnxNubl72uNx2Zcow9t2bOML3CxXv227s7NKA2kStUGO5xysg0SwsubTTxAO6tcg9IhS61w=="],
+
+    "nepdate-core": ["nepdate-core@file:../packages/nepdate", {}],
+
+    "nepdate-patro": ["nepdate-patro@file:../packages/nepdate-patro", { "peerDependencies": { "nepdate-core": "1.0.0" } }],
+
+    "object-assign": ["object-assign@4.1.1", "", {}, "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg=="],
+
+    "world-calendars": ["world-calendars@1.0.4", "", { "dependencies": { "object-assign": "^4.1.0" } }, "sha512-VGRnLJS+xJmGDPodgJRnGIDwGu0s+Cr9V2HB3EzlDZ5n0qb8h5SJtGUEkjrphZYAglEiXZ6kiXdmk0H/h/uu/w=="],
+  }
+}

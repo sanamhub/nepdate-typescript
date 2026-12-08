@@ -35,7 +35,7 @@ in [`raw/2026-11-16/`](raw/2026-11-16/) (`cpu-samples-own.txt`, `cpu-samples-com
 
 ## Commands
 
-From the repository root after `npm run build`:
+From the repository root after `bun run build` and `bun install --cwd bench`:
 
 ```
 node bench/own.ts --out docs/raw/2026-11-16

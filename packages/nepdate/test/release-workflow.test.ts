@@ -263,8 +263,12 @@ function packProblems(workflow: Workflow): string[] {
       "Build the packages the tag releases",
       "pack must build only the packages the tag releases",
       (value) =>
-        runHas(value, "npm run build -w nepdate-core", 'if [ "$KIND" = picker ]') &&
-        runHas(value, "npm run build -w nepdate-patro", "npm run build -w nepdate-datepicker"),
+        runHas(value, "bun run --filter nepdate-core build", 'if [ "$KIND" = picker ]') &&
+        runHas(
+          value,
+          "bun run --filter nepdate-patro build",
+          "bun run --filter nepdate-datepicker build",
+        ),
     ),
   );
   found.push(
@@ -275,7 +279,11 @@ function packProblems(workflow: Workflow): string[] {
       "pack must pack the core and patro on an SDK tag",
       (value) =>
         hasCondition(value, "steps.version.outputs.kind == 'sdk'") &&
-        runHas(value, "npm pack -w nepdate-core", "npm pack -w nepdate-patro") &&
+        runHas(
+          value,
+          "bun pm pack --cwd packages/nepdate ",
+          "bun pm pack --cwd packages/nepdate-patro ",
+        ) &&
         !runHas(value, "nepdate-datepicker"),
     ),
   );
@@ -287,8 +295,8 @@ function packProblems(workflow: Workflow): string[] {
       "pack must pack the picker on a picker tag",
       (value) =>
         hasCondition(value, "steps.version.outputs.kind == 'picker'") &&
-        runHas(value, "npm pack -w nepdate-datepicker") &&
-        !runHas(value, "npm pack -w nepdate-core"),
+        runHas(value, "bun pm pack --cwd packages/nepdate-picker ") &&
+        !runHas(value, "bun pm pack --cwd packages/nepdate "),
     ),
   );
   found.push(
@@ -335,7 +343,7 @@ function packProblems(workflow: Workflow): string[] {
       "pack",
       "Check every tarball",
       "pack must check every tarball with publint and attw",
-      (value) => runHas(value, "npx publint", "npx attw"),
+      (value) => runHas(value, "bun run publint", "bun run attw"),
     ),
   );
   return found;
@@ -423,7 +431,7 @@ function mutationProblems(workflow: Workflow): string[] {
       "mutation",
       "Run mutation testing",
       "mutation must run the mutation suite",
-      (item) => runHas(item, "npm run mutation:force"),
+      (item) => runHas(item, "node --run mutation:force"),
     ),
   );
   found.push(
@@ -432,7 +440,7 @@ function mutationProblems(workflow: Workflow): string[] {
       "mutation",
       "Check the floor and the equivalent list",
       "mutation must check the floor and equivalents",
-      (item) => runHas(item, "npm run mutation:check"),
+      (item) => runHas(item, "bun run mutation:check"),
     ),
   );
   return found;
@@ -623,7 +631,8 @@ function publishProblems(workflow: Workflow): string[] {
   if (jobRun(workflow, "publish").includes("NODE_AUTH_TOKEN")) {
     found.push("publish must not use NODE_AUTH_TOKEN");
   }
-  if (jobRun(workflow, "publish").includes("npm pack")) {
+  const publishRun = jobRun(workflow, "publish");
+  if (publishRun.includes("npm pack") || publishRun.includes("bun pm pack")) {
     found.push("publish must not rebuild the tarballs");
   }
   if (jobRun(workflow, "publish").includes("gh release")) {

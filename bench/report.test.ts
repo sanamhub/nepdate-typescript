@@ -1,5 +1,5 @@
 // Unit tests for the BenchmarkDotNet CSV reader. Run from the repository root:
-//   node --test bench/report.test.ts
+//   bun test ./bench/report.test.ts
 
 import assert from "node:assert/strict";
 import { test } from "node:test";

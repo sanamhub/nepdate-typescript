@@ -3,12 +3,13 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"],
-    // The patro types gate checks `test/smoke.browser.ts`, which imports both package names; before
-    // the patro build gate writes `dist/`, those names must resolve to source so a fresh clone's
-    // first `npm run ci` passes. The browser job still imports the built packages at runtime (Vite
-    // doesn't read `paths`).
+    // The patro types gate checks `test/smoke.browser.ts`, which imports its own package name;
+    // before the patro build gate writes `dist/`, that name must resolve to source so a fresh
+    // clone's first `bun run ci` passes. The browser job still imports the built packages at
+    // runtime (Vite doesn't read `paths`). `nepdate-core` is not mapped: Bun applies `paths` to
+    // every file under this directory, `dist/` included, and would load a second copy of the core
+    // from source (ADR-0022). The core is built before this gate, so its types come from `dist/`.
     "paths": {
-      "nepdate-core": ["../nepdate/src/index.ts"],
       "nepdate-patro": ["../nepdate-patro/src/index.ts"]
     }
   },

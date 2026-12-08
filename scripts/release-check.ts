@@ -3,9 +3,9 @@
 // the dated section and an empty [Unreleased]. A picker tag checks the picker manifest, that its
 // nepdate-core peer range accepts the core version in the repository, and the picker's own changelog.
 //
-//   node scripts/release-check.ts 0.1.0-beta.1
-//   node scripts/release-check.ts 0.1.0-beta.2 --kind picker
-//   node scripts/release-check.ts 0.1.0-beta.2 --kind picker --no-peer-range
+//   bun scripts/release-check.ts 0.1.0-beta.1
+//   bun scripts/release-check.ts 0.1.0-beta.2 --kind picker
+//   bun scripts/release-check.ts 0.1.0-beta.2 --kind picker --no-peer-range
 //
 // The publish job installs no dependencies, so this script must run on Node alone. semver is loaded
 // only for the picker's peer range check, and the publish job skips that check with
@@ -88,7 +88,7 @@ function parseArguments(
 const parsed = parseArguments(process.argv.slice(2));
 if (parsed === undefined) {
   console.error(
-    "usage: node scripts/release-check.ts X.Y.Z[-PRERELEASE] [--kind sdk|picker] [--no-peer-range]",
+    "usage: bun scripts/release-check.ts X.Y.Z[-PRERELEASE] [--kind sdk|picker] [--no-peer-range]",
   );
   console.error(
     `release-check: expected ${SEMVER_HINT} and --kind sdk or --kind picker, got ${process.argv

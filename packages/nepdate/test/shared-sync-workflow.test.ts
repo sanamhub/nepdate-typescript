@@ -36,7 +36,7 @@ const PARSED = parseWorkflow(TEXT);
 const HUB =
   "sanamhub/nepdate/.github/workflows/shared-sync.yml@f94d67c0c85de7909cf54d7e4e96f226ca750129";
 const CRON = "45 3 * * 2";
-const REGENERATE = "npm ci && npm run codegen";
+const REGENERATE = "npx --yes bun@1.4.5 scripts/codegen.ts";
 // biome-ignore lint/suspicious/noTemplateCurlyInString: the test compares the literal expression
 const SECRET = "${{ secrets.SYNC_APP_PRIVATE_KEY }}";
 const CALLER_PERMISSIONS = {
