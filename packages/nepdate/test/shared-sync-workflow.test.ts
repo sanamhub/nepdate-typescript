@@ -1,6 +1,6 @@
 // The shared-sync workflow keeps its weekly schedule, the hub reusable workflow it calls by a full
-// commit, the caller permissions that lets the reusable workflow open a pull request, and the
-// port's regenerate command. The checks run on the parsed YAML tree, so a comment or a moved value
+// commit, the caller permissions that lets the reusable workflow open a pull request, the Bun of
+// package.json and the port's regenerate command. The checks run on the parsed YAML tree, so a comment or a moved value
 // cannot satisfy a rule by accident.
 
 import { readFileSync } from "node:fs";
@@ -34,9 +34,13 @@ const TEXT = readFileSync(join(ROOT, ".github", "workflows", FILE), "utf8");
 const PARSED = parseWorkflow(TEXT);
 
 const HUB =
-  "sanamhub/nepdate/.github/workflows/shared-sync.yml@f94d67c0c85de7909cf54d7e4e96f226ca750129";
+  "sanamhub/nepdate/.github/workflows/shared-sync.yml@305cc9b82d25cc2cd94328dfa0be4a4baf998394";
 const CRON = "45 3 * * 2";
-const REGENERATE = "npx --yes bun@1.4.5 scripts/codegen.ts";
+const REGENERATE = "bun scripts/codegen.ts";
+const PACKAGE_MANAGER: unknown = JSON.parse(
+  readFileSync(join(ROOT, "package.json"), "utf8"),
+).packageManager;
+const BUN_VERSION = typeof PACKAGE_MANAGER === "string" ? PACKAGE_MANAGER.replace(/^bun@/, "") : "";
 // biome-ignore lint/suspicious/noTemplateCurlyInString: the test compares the literal expression
 const SECRET = "${{ secrets.SYNC_APP_PRIVATE_KEY }}";
 const CALLER_PERMISSIONS = {
@@ -79,6 +83,9 @@ function sharedSyncProblems(workflow: Workflow): string[] {
     found.push("sync must grant contents, pull-requests and actions write");
   }
   const withMap = isMapping(sync.with) ? sync.with : undefined;
+  if (BUN_VERSION === "" || textValue(withMap?.["bun-version"]) !== BUN_VERSION) {
+    found.push(`sync bun-version must be the packageManager Bun ${BUN_VERSION}`);
+  }
   if (textValue(withMap?.regenerate) !== REGENERATE) {
     found.push(`sync regenerate must be exactly ${REGENERATE}`);
   }
@@ -118,6 +125,14 @@ describe("shared-sync workflow", () => {
     expect(edited).not.toEqual(TEXT);
     expect(remoteReusableProblems(parseWorkflow(edited))).toContain(
       "job sync calls sanamhub/nepdate/.github/workflows/shared-sync.yml@main, which is not a hub reusable workflow pinned by a 40-character SHA (ADR-0017)",
+    );
+  });
+
+  it("reports a Bun other than package.json's", () => {
+    const edited = TEXT.replace(`bun-version: ${BUN_VERSION}`, "bun-version: 1.0.0");
+    expect(edited).not.toEqual(TEXT);
+    expect(sharedSyncProblems(parseWorkflow(edited))).toContain(
+      `sync bun-version must be the packageManager Bun ${BUN_VERSION}`,
     );
   });
 
