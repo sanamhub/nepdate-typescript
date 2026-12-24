@@ -405,10 +405,8 @@ describe("CI workflow", () => {
 
   it("reports a setup-node version below the engine floor", () => {
     const text = readFileSync(WORKFLOW, "utf8");
-    const edited = text.replace(
-      "      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n        with:\n          node-version: 22.12.0",
-      "      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n        with:\n          node-version: 22.11",
-    );
+    // Any pin: an action bump must not break this test. 22.12.0 is only in oldest-node.
+    const edited = text.replace("node-version: 22.12.0", "node-version: 22.11");
     expect(edited).not.toEqual(text);
     expect(ciWorkflowProblems(parseWorkflow(edited))).toContain(
       `oldest-node setup-node must use ${versionText(ENGINE_FLOOR)}`,
